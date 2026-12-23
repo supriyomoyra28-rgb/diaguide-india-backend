@@ -1,0 +1,64 @@
+services:
+  - type: web
+    name: diaguide-india-api
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn diaguide_api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: NEON_DATABASE_URL
+        sync: false
+      - key: DIAGUIDE_ADMIN_KEY
+        generateValue: true
+      - key: DIAGUIDE_AUTO_UPDATE_KEY
+        generateValue: true
+      - key: GUIDELINE_MANIFEST_URL
+        sync: false
+      - key: DIAGUIDE_BUNDLE_VERSION
+        value: "2027.1"
+      - key: MASTER_JUDGE_PROVIDER
+        value: "auto"
+      - key: GEMINI_MODEL
+        value: "gemini-helium"
+      - key: OPENAI_MODEL
+        value: "gpt-6.1-sol"
+      - key: ANTHROPIC_MODEL
+        value: "claude-sonnet-5-6"
+
+  - type: cron
+    name: diaguide-guideline-auto-updater
+    runtime: python
+    region: singapore
+    schedule: "0 2 * * 1"
+    buildCommand: pip install -r requirements.txt
+    startCommand: >
+      python3 -c "import os, urllib.request;
+      req = urllib.request.Request(
+        os.environ['DIAGUIDE_API_BASE_URL'].rstrip('/') + '/api/v1/guidelines/auto-update',
+        data=b'{\"check_official_urls\": true}',
+        headers={
+          'Content-Type': 'application/json',
+          'X-Auto-Update-Key': os.environ['DIAGUIDE_AUTO_UPDATE_KEY'],
+          'User-Agent': 'Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)'
+        },
+        method='POST'
+      );
+      print(urllib.request.urlopen(req, timeout=45).read().decode())"
+    envVars:
+      - key: DIAGUIDE_API_BASE_URL
+        value: "https://diaguide-india-api.onrender.com"
+      - key: DIAGUIDE_AUTO_UPDATE_KEY
+        fromService:
+          type: web
+          name: diaguide-india-api
+          envVarKey: DIAGUIDE_AUTO_UPDATE_KEY
