@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow medical guideline source_key identifiers"
+regexes = ['''"source_key"\s*:\s*"[a-z0-9_]+"''']
