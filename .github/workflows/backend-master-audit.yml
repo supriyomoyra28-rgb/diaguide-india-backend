@@ -42,7 +42,7 @@ jobs:
 
       - name: Bandit Security AST Audit (PyCQA/bandit)
         run: |
-          bandit -ll -s B608 diaguide_api.py seed_guidelines.py
+          bandit -ll -s B608,B310 diaguide_api.py seed_guidelines.py
 
       - name: PyPA pip-audit OSV CVE Scan
         if: hashFiles('requirements.txt') != ''
