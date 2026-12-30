@@ -1,6 +1,15 @@
+title = "DiaGuide India Gitleaks Config"
+
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "Allow medical guideline source_key identifiers"
-regexes = ['''"source_key"\s*:\s*"[a-z0-9_]+"''']
+[allowlist]
+description = "Allow clinical guideline source_key identifiers"
+regexTarget = "line"
+regexes = [
+  '''"source_key"\s*:\s*"[a-z0-9_]+"''',
+]
+stopwords = [
+  "endocrine_preg_2025",
+  "tier1_journals",
+]
